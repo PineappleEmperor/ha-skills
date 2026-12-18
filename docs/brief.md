@@ -20,16 +20,17 @@ prompt is the line `Brief: .tmp/briefs/<slug>.md` and nothing that contradicts i
 
 ## What is read before a brief is written
 
-Everything, not a search's hits. The corpus is every shipped text file of the skill, its
-evals apart from their result records, the four `docs/` files that govern briefs and
-reviews, and the three CI READMEs; `corpus()` in `scripts/brief_gate.py` is the list, and
-it is about 5,400 lines. Every local file under `Sources read` is added to it.
+Use built-in search (`Grep`, `Glob`, or the gate's `locate`) to find candidate files, then
+read every file the brief edits (`Files`), every governing doc named by an invariant
+answered `yes`, and every other file cited under `Sources read` **in full**. Do not load
+the whole repository corpus upfront.
 
-`scripts/read_log.py` records each `Read` and governance `get_file` with the file's hash and
-whether the whole file was read. The gate passes a brief only when every file in the corpus
-was read whole, in the dispatching session, at the content it has now. A slice, a read from
-an earlier session, or a file changed since it was read counts as unread. `(in full)` under
-`Sources read` is the author's claim; the log is what the gate believes.
+`scripts/read_log.py` records each `Read` and governance `get_file` with the file's hash
+and whether the whole file was read. The gate passes a brief only when every local file
+under `Sources read` was read whole, in the dispatching session, at its current content. A
+slice, a read from an earlier session, or a file changed since it was read counts as
+unread. `(in full)` under `Sources read` is the author's claim; the log is what the gate
+believes.
 
 ## The sections, in this order
 
@@ -115,7 +116,10 @@ These are not repeated in a brief; the brief's prompt line makes this file part 
 
 - Governed files are written only through the governance gate of the repository they are
   in: `get_docs`, then `get_file`, then `patch_file`.
-- Every file changed is read in full first. Shell search is blocked; locate with the gate.
+- Every file changed is read in full before editing; use built-in search (`Grep`, `Glob`,
+  or the gate's `locate`) to locate candidates (shell search tools are blocked when
+  `scripts/no_shell_search.py` is wired) and verify changes with tests, audits and diffs
+  rather than an empty search.
 - A case's test is written first and seen to fail before the change that passes it.
 - Subject-only Conventional Commits, one decision per commit, no AI attribution; the
   detail is `plugins/ha/skills/ha-integration/reference/commits.md`.

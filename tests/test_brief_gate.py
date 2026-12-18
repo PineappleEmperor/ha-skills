@@ -603,13 +603,13 @@ def _log_read(path: pathlib.Path, session: str = "s1", full: bool = True) -> Non
 
 
 def _needs(monkeypatch, tmp_path) -> tuple[pathlib.Path, dict]:
-    """A brief that requires one corpus file read, and the dispatch that sends it."""
-    corpus_file = tmp_path / "skill.md"
-    corpus_file.write_text("the rule\n")
-    monkeypatch.setattr(bg, "required_reads", lambda bodies: [corpus_file])
+    """A brief that requires one cited source read, and the dispatch that sends it."""
+    source_file = tmp_path / "skill.md"
+    source_file.write_text("the rule\n")
+    monkeypatch.setattr(bg, "required_reads", lambda bodies: [source_file])
     payload = _agent(_write(tmp_path, VALID))
     payload["session_id"] = "s1"
-    return corpus_file, payload
+    return source_file, payload
 
 
 def test_a_file_never_read_is_refused(monkeypatch, tmp_path) -> None:
@@ -651,36 +651,35 @@ def test_a_file_changed_since_it_was_read_is_refused(monkeypatch, tmp_path) -> N
     assert str(corpus_file) in reason
 
 
-def test_required_reads_add_every_local_source_to_the_corpus(
-    monkeypatch, tmp_path
-) -> None:
-    """A source the brief cites is read too; a URL is not a local file."""
-    corpus_file = tmp_path / "skill.md"
-    corpus_file.write_text("x\n")
+def test_required_reads_are_only_the_cited_local_sources(tmp_path) -> None:
+    """Only local files under Sources read are required; URLs and unrelated files are not."""
+    unrelated = tmp_path / "unrelated.md"
+    unrelated.write_text("noise\n")
     source = tmp_path / "script.py"
     source.write_text("y\n")
-    monkeypatch.setattr(bg, "corpus", lambda: [corpus_file])
     bodies = {
         "Repository": f"{tmp_path} on main",
-        "Sources read": "- script.py (in full)\n- https://example.com/a.py (in full)",
+        "Sources read": (
+            "- script.py (in full)\n"
+            "- script.py (in full)\n"
+            "- https://example.com/a.py (in full)"
+        ),
     }
-    assert _REAL_REQUIRED_READS(bodies) == [corpus_file, source]
+    assert _REAL_REQUIRED_READS(bodies) == [source]
+    assert unrelated not in _REAL_REQUIRED_READS(bodies)
 
 
-def test_the_corpus_is_the_whole_skill_and_what_governs_it() -> None:
-    """Every shipped text file, the governing docs and the CI READMEs; no search."""
-    names = {str(path) for path in bg.corpus()}
-    skill = bg.ROOT / "plugins/ha/skills/ha-integration"
-    for expected in (
-        skill / "SKILL.md",
-        skill / "reference/testing.md",
-        skill / "templates/pyproject.toml",
-        bg.ROOT / "docs/review.md",
-        bg.ROOT / "docs/skill-schema.md",
-    ):
-        assert str(expected) in names
-    assert not any(name.endswith(".png") for name in names)
-    assert not any("_cache/" in name for name in names), "untracked tool caches"
+def test_required_reads_resolve_governing_docs_from_root_for_ci_repo_brief(
+    tmp_path,
+) -> None:
+    """A CI-repo brief citing a relative ha-skills governing doc resolves it against ROOT."""
+    ci_file = tmp_path / "script.py"
+    ci_file.write_text("y\n")
+    bodies = {
+        "Repository": f"{tmp_path} on main",
+        "Sources read": "- script.py (in full)\n- docs/skill-schema.md (in full)",
+    }
+    assert _REAL_REQUIRED_READS(bodies) == [ci_file, bg.ROOT / "docs/skill-schema.md"]
 
 
 def _workflow(script: str) -> dict:
