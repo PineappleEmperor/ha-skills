@@ -139,7 +139,10 @@ def test_antigravity_read_file_payload_is_recorded(tmp_path) -> None:
         rl.record(
             {
                 "conversationId": "c1",
-                "toolCall": {"name": "read_file", "args": {"Path": str(too_many_lines)}},
+                "toolCall": {
+                    "name": "read_file",
+                    "args": {"Path": str(too_many_lines)},
+                },
             }
         )["full"]
         is False
@@ -148,7 +151,10 @@ def test_antigravity_read_file_payload_is_recorded(tmp_path) -> None:
         rl.record(
             {
                 "conversationId": "c1",
-                "toolCall": {"name": "read_file", "args": {"Path": str(too_many_bytes)}},
+                "toolCall": {
+                    "name": "read_file",
+                    "args": {"Path": str(too_many_bytes)},
+                },
             }
         )["full"]
         is False
