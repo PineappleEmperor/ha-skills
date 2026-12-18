@@ -8,21 +8,55 @@
 # On a repo adopting the stack, --replace-all also deletes every other repository
 # ruleset that still requires checks on the default branch:
 #   bash scripts/bootstrap_repo.sh --replace-all "One-line description"
+# On a repo already set up, --policy-only applies actions-policy.json and nothing else:
+#   bash scripts/bootstrap_repo.sh --policy-only
 #
 # Needs a gh login with admin on the repo. RELEASE_TOKEN is prompted for, never
 # passed as an argument, so it stays out of shell history and process listings.
 set -euo pipefail
 
+# Every command returns on failure itself, since the full run calls this in an `if`,
+# where errexit is off.
+apply_policy() {
+  local ID
+  if [ ! -f actions-policy.json ]; then
+    echo "  no actions-policy.json in the repo root — copy it from the skill's templates/"
+    return 1
+  fi
+  ID=$(gh api --paginate "repos/$REPO/actions/policies" --jq '.policies[]
+    | select(.source_type == "Repository"
+    and .name == "Allow pull_request_target for PR checks") | .id') || return 1
+  if [ -n "$ID" ]; then
+    gh api -X PUT "repos/$REPO/actions/policies/$ID" --input actions-policy.json \
+      >/dev/null || return 1
+    echo "  Actions policy replaced from actions-policy.json"
+  else
+    gh api -X POST "repos/$REPO/actions/policies" --input actions-policy.json \
+      >/dev/null || return 1
+    echo "  Actions policy applied"
+  fi
+}
+
 REPLACE_ALL=""
+POLICY_ONLY=""
 DESC=""
 for ARG in "$@"; do
   if [ "$ARG" = --replace-all ]; then
     REPLACE_ALL=1
+  elif [ "$ARG" = --policy-only ]; then
+    POLICY_ONLY=1
   else
     DESC=$ARG
   fi
 done
 REPO=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+
+if [ -n "$POLICY_ONLY" ]; then
+  echo "Setting the Actions policy on $REPO"
+  apply_policy
+  exit
+fi
+
 DOMAIN=$(basename "$(ls -d custom_components/*/ | head -1)")
 
 echo "Setting up $REPO (domain: $DOMAIN)"
@@ -61,6 +95,13 @@ fi
 # The hook is a file until this points at it.
 git config core.hooksPath .githooks
 echo "  commit-msg hook enabled"
+
+# Without the policy GitHub blocks pull_request_target in a public repo (the skill's
+# reference/github-setup.md), so three required checks never report.
+if ! apply_policy; then
+  echo "  NO Actions policy applied — fix the line above, then re-run with --policy-only,"
+  echo "  or every PR in a public repo stays blocked"
+fi
 
 # Why "Protect main" is replaced and every other ruleset requiring checks is named is
 # the ha-integration skill's reference/github-setup.md.

@@ -1,9 +1,9 @@
 # Setting the repository up on GitHub
 
-Read this when configuring a repository on GitHub: the release token, the required checks, the dependency graph and the supply chain.
+Read this when configuring a repository on GitHub: the release token, the required checks, the Actions policy, the dependency graph and the supply chain.
 
-**The token, the ruleset and the dependency graph are GitHub settings, which no file in the
-repository applies on its own.**
+**The token, the ruleset, the Actions policy and the dependency graph are GitHub settings,
+which no file in the repository applies on its own.**
 
 ## Contents
 
@@ -15,12 +15,16 @@ repository applies on its own.**
 6. Step 1: Copy `templates/ruleset.json` to the repo root
 7. Step 2: Apply the ruleset once, or run `scripts/bootstrap_repo.sh`
 8. Step 3: The eight required contexts, and what must never be required
-9. Supply chain
-10. Cases
-11. The opener fails with `Resource not accessible by personal access token` — token Step 1
-12. `Dependency review` is red on every PR — checks Step 3
-13. A ruleset must be overruled — checks Step 1
-14. An AI session runs with your `gh` credentials — checks Step 1
+9. Allow `pull_request_target` — GitHub blocks it in a public repository
+10. Step 1: Copy `templates/actions-policy.json` to the repo root
+11. Step 2: Apply the policy
+12. Supply chain
+13. Cases
+14. The opener fails with `Resource not accessible by personal access token` — token Step 1
+15. `Dependency review` is red on every PR — checks Step 3
+16. `PR Checks` and `Lint PR` end in `startup_failure` — policy Step 2
+17. A ruleset must be overruled — checks Step 1
+18. An AI session runs with your `gh` credentials — checks Step 1
 
 ## `RELEASE_TOKEN` — set this up before the first push to a branch other than `main`
 
@@ -90,7 +94,7 @@ gh api -X POST repos/<owner>/<repo>/rulesets --input ruleset.json
 
 `scripts/bootstrap_repo.sh` does the GitHub-side settings and the local hooks path in one run, from the repo root
 after the first push: description, topics, issues, the dependency graph, `core.hooksPath`,
-the ruleset (only if `ruleset.json` is at the repo root — it skips otherwise), and the
+the Actions policy and the ruleset (each skipped when its JSON file is not at the repo root), and the
 `RELEASE_TOKEN` secret, prompted rather than passed as an argument.
 
 ```bash
@@ -105,8 +109,8 @@ bash scripts/bootstrap_repo.sh "One-line description of the integration"
 
 1. The user grants the session write on the repository, which need not exist yet — *The gate
    refuses a repository as outside the session — Step 3* in `reference/github-access.md`.
-2. `git-gate:repo_setup(repo, description, topics, ruleset_file, bundle, secrets)`, with the
-   values below.
+2. `git-gate:repo_setup(repo, description, topics, ruleset_file, bundle, secrets, policy_file)`,
+   with the values below.
 3. Hand the user `gitgatesetup <id>`, the command its reply names, to run in their own
    terminal.
 
@@ -114,9 +118,10 @@ bash scripts/bootstrap_repo.sh "One-line description of the integration"
 |---|---|
 | `topics` | the ones `bootstrap_repo.sh` adds with `--add-topic` |
 | `ruleset_file` | `<abs>/ruleset.json`, Step 1 |
+| `policy_file` | `<abs>/actions-policy.json`, policy Step 1 |
 | `bundle` | the first `main`, for a repository with no `main` on GitHub yet: `git bundle create <abs>/.tmp/main.bundle main`, which holds its whole history and no other branch |
 | `secrets` | `["RELEASE_TOKEN"]`, a name and never a value; the user adds the value as token Step 2 says |
-| what the run does | creates the repository if it does not exist; sets the description, topics, Issues and the dependency graph; shows the bundle's `main`, then pushes it; applies the ruleset |
+| what the run does | creates the repository if it does not exist; sets the description, topics, Issues and the dependency graph; shows the bundle's `main`, then pushes it; applies the Actions policy and the ruleset |
 | no `bundle`, and no `main` on GitHub | the ruleset waits for `main`: the user pushes it, as *Step 7: Hand a refused push to the user* in `reference/github-access.md` says, then runs `gitgatesetup <id>` again |
 | `core.hooksPath` | not a GitHub setting, so no run sets it: the session runs `git config core.hooksPath .githooks` in its clone, which `bootstrap_repo.sh` does on the plain path |
 
@@ -149,6 +154,41 @@ job itself; `Dependency review` is `dependency-review.yml`'s.
 | a cancelled run | does not, per *Calling the workflows* in release-flow's README, https://raw.githubusercontent.com/PineappleEmperor/release-flow/main/README.md, on the `pr-checks` trigger types |
 | a matrix job's context | suffixed with the matrix value, so it is not the job name — *Implementation notes* in ha-integration-ci's README, https://raw.githubusercontent.com/PineappleEmperor/ha-integration-ci/main/README.md |
 
+## Allow `pull_request_target` — GitHub blocks it in a public repository
+
+**From 2 December 2026 GitHub blocks `pull_request_target` in a public repository unless an
+Actions policy allows it, and the label and title checks of `pr-checks.yml` and `lint-pr.yml`
+then never report.**
+
+### Step 1: Copy `templates/actions-policy.json` to the repo root
+
+It allows `pull_request_target` for `.github/workflows/pr-checks.yml` and
+`.github/workflows/lint-pr.yml`, and names no other workflow.
+
+| Rule | Value |
+|---|---|
+| where the block and each row below were read | https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target.md, https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution.md and https://docs.github.com/en/rest/actions/policies.md |
+| why `pr-checks.yml` needs the event, and why it is safe there | `pr-checks.yml` under *The five workflows* in release-flow's README, https://raw.githubusercontent.com/PineappleEmperor/release-flow/main/README.md |
+| a private or internal repository | not blocked; it needs the policy once it is made public |
+| `allowed_events` | an allowlist: a policy blocks every event it leaves out, for the workflows it names |
+| `enforcement` | `active`; `evaluate` needs GitHub Enterprise |
+
+### Step 2: Apply the policy
+
+| Scenario | Choice |
+|---|---|
+| a new repository, plain path | nothing more: the `bootstrap_repo.sh` run of checks Step 2 applies it |
+| a repository already set up, plain path | copy `scripts/bootstrap_repo.sh` from `templates/scripts/` again, then run the command below from the repo root; it needs no commit, so it works while every PR is blocked |
+| a new repository, gate path | nothing more: the `git-gate:repo_setup` call of checks Step 2 passes `policy_file`, and its `gitgatesetup <id>` run applies the policy |
+| a repository already set up, gate path | `git-gate:actions_policy(repo, policy_file="<abs>/actions-policy.json")`, then hand the user `gitgatesetup <id>`, the command its reply names, to run in their own terminal |
+| a PR blocked before the policy existed | close and reopen it, which both callers trigger on |
+
+```bash
+bash scripts/bootstrap_repo.sh --policy-only
+```
+
+**Timing:** before the first pull request; on a repository already set up, before anything else.
+
 ## Supply chain
 
 | file | when to read |
@@ -176,6 +216,21 @@ check is red on every PR forever.
 **Fix:** enable it at Settings → Advanced Security, or run `bootstrap_repo.sh`, which
 enables it and reports when it cannot; on the gate path the `gitgatesetup` run of checks
 Step 2 enables it.
+
+### `PR Checks` and `Lint PR` end in `startup_failure` — policy Step 2
+
+**Symptom:** both runs end with no jobs, `pr / CC labelling`, `pr / CC label validation` and
+`lint / CC title validation` never report, and the merge stays blocked with every other check
+green; no workflow changed, so it reads as a GitHub outage.
+
+**Fix:** open one of the runs in the browser; where the error says `Event
+'pull_request_target' is not allowed to trigger Actions workflows`, work through policy Steps
+1 and 2.
+
+| anti-pattern | use instead | why (one clause) | reference |
+|---|---|---|---|
+| changing the callers to `pull_request` | apply the policy | a fork's PR then gets a read-only token and cannot be labelled | `pr-checks.yml` under *The five workflows* in release-flow's README, https://raw.githubusercontent.com/PineappleEmperor/release-flow/main/README.md |
+| dropping those three contexts from the ruleset | apply the policy | a PR could then merge with a wrong label, which sets the wrong version | *Check names* in release-flow's README, https://raw.githubusercontent.com/PineappleEmperor/release-flow/main/README.md |
 
 ### A ruleset must be overruled — checks Step 1
 

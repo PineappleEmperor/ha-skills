@@ -37,7 +37,7 @@ Three tiers:
 | version model, labels, semver | `versioning.md` | The reader is cutting or gating a release. `commits.md`, `scaffold.md`, `audit.md` link. |
 | commit subjects, PR body | `commits.md` | The reader is writing a commit. `discipline.md` keeps the *behaviour* (what to do under pressure), not the format. |
 | what the release notes are built from | `commits.md` | It is a consequence of commit discipline. `github-actions.md` describes the workflow that runs it; `versioning.md` links. |
-| repo setup on GitHub: token, required checks, ruleset, dependency graph | `github-setup.md` | The reader is configuring a repo. `discipline.md` and `versioning.md` link. |
+| repo setup on GitHub: token, required checks, ruleset, Actions policy, dependency graph | `github-setup.md` | The reader is configuring a repo. `discipline.md` and `versioning.md` link. |
 | reaching GitHub from a session — which path, the git-gate or plain `git` and `gh`; reading, fetching, pushing and writing; refusals and handovers | `github-access.md` | The reader is about to reach GitHub. Every recipe that reads, fetches, pushes or writes points here; `github-setup.md` keeps the credential a plain-path session runs with, `discipline.md` the merge and `versioning.md` the release. |
 | workflow contracts — what each must do and must not | `github-actions.md` | The reader is reviewing a workflow. Owns template fidelity, since that is a workflow-review concern. |
 | PR openers | `github-actions.md` | It is a workflow contract. `github-setup.md` owns only the *token* the opener needs. |

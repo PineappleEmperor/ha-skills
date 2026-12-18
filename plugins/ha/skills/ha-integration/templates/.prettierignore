@@ -5,4 +5,5 @@
 *.md
 .github/
 ruleset.json
+actions-policy.json
 custom_components/*/panel/

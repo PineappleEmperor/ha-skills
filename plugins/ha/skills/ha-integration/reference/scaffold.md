@@ -224,6 +224,7 @@ among them:
 | `tests/__init__.py`, `tests/ruff.toml` | the `tests/` package CI requires, and core's ruff rules for tests — *Testing — prerequisites before any of the rules below apply* in `reference/testing.md` |
 | `.gitignore` | the paths git must never track |
 | `ruleset.json` | the branch ruleset — what it requires is `reference/github-setup.md` |
+| `actions-policy.json` | the Actions policy — what it allows is *Step 1: Copy `templates/actions-policy.json` to the repo root* in `reference/github-setup.md` |
 | `.githooks/commit-msg` | the Conventional Commit check — *Step 1: Install the `commit-msg` hook* in `reference/commits.md`; `chmod +x` |
 | `.pre-commit-config.yaml` | the local hooks: ruff, codespell, `check-json`, a guard on `main`, yamllint and prettier |
 | `.yamllint`, `.prettierrc.js`, `.prettierignore` | the configs yamllint and prettier read |
@@ -236,10 +237,10 @@ among them:
 | a copy that relaxes `pyproject.toml`'s ruff or pytest tables | drift |
 | enabling the commit hook | the `core.hooksPath` setting the `CLAUDE.md` snippet in Step 7 gives; in this clone it is set at Step 10, after the first commit, which the guard on `main` would otherwise refuse |
 | enabling the local hooks | `pip install prek==<version>`, at the version the mypy and ruff row of `reference/freshness.md` names — prek is the tool core runs its own hooks with; the same `core.hooksPath` setting runs the wrapper |
-| what prettier leaves alone | Markdown, as core leaves it; and `.github/`, `ruleset.json` and a built panel bundle, so a copied or built file stays identical to its source |
+| what prettier leaves alone | Markdown, as core leaves it; and `.github/`, `ruleset.json`, `actions-policy.json` and a built panel bundle, so a copied or built file stays identical to its source |
 | omitting `.gitignore` | a local `pytest` plus a `git add -A` tracks `.pyc` files, which *What the audit checks now* in ha-integration-ci's README, https://raw.githubusercontent.com/PineappleEmperor/ha-integration-ci/main/README.md, fails a repository for |
 | `panel-bundle.yml` and `frontend/` | only an integration that serves a panel — `reference/panels.md` |
-| a file left out | its own audit failure on the first CI run |
+| a file left out | its own audit failure on the first CI run; not so `actions-policy.json`, which the audit does not check |
 
 **`.githooks/pre-commit`**
 
