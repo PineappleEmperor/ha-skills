@@ -1,6 +1,6 @@
-# The sources for Home Assistant 2026.6, 2026.7, 2026.8, 2026.9, 2026.10, 2026.11
+# The sources for Home Assistant 2026.6, 2026.7, 2026.8, 2026.9, 2026.10, 2026.11, 2026.12
 
-Fetched by `scripts/fetch_ha_sources.py`, last on 2026-11-08. Every file below
+Fetched by `scripts/fetch_ha_sources.py`, last on 2026-12-18. Every file below
 is a **secondary** source: it says what changed and why, and never how an API is
 spelled — core at the release tag says that, and the core rule of
 `docs/release-refresh.md` says why.
@@ -85,3 +85,19 @@ that says what it is.
 | `docs/ha-release/2026.11/blog-2026-10-28-issue-registry-refresh.md` | `b66c57c8e653` | [Repair issues can belong to a config entry, and be refreshed](https://contributors.home-assistant.io/blog/2026/10/28/issue-registry-refresh/) |
 | `docs/ha-release/2026.11/blog-2026-10-28-scanner-entity-devices.md` | `a994527905e4` | [ScannerEntity now handles devices like other entities](https://contributors.home-assistant.io/blog/2026/10/28/scanner-entity-devices/) |
 | `docs/ha-release/2026.11/blog-2026-11-01-undefined-helper.md` | `17b9fab92d42` | [Undefined sentinel changes](https://contributors.home-assistant.io/blog/2026/11/01/undefined-helper/) |
+| `docs/ha-release/2026.12/release-notes.md` | `169625948b1a` | [2026.12: Under cover 🪟 — backward-incompatible changes](https://raw.githubusercontent.com/home-assistant/home-assistant.io/master/source/_posts/2026-12-02-release-202612.markdown) |
+| `docs/ha-release/2026.12/blog-2026-11-06-apps-fewer-default-capabilities.md` | `172a03b5f369` | [Apps will lose four default Linux capabilities](https://contributors.home-assistant.io/blog/2026/11/06/apps-fewer-default-capabilities/) |
+| `docs/ha-release/2026.12/blog-2026-11-06-live-dashboard-demos-on-any-page.md` | `1e073c7fa5d5` | [Live dashboard demos on any web page](https://contributors.home-assistant.io/blog/2026/11/06/live-dashboard-demos-on-any-page/) |
+| `docs/ha-release/2026.12/blog-2026-11-09-button-event-types-revised.md` | `29399fef154d` | [Revised standard event types for button event entities](https://contributors.home-assistant.io/blog/2026/11/09/button-event-types-revised/) |
+| `docs/ha-release/2026.12/blog-2026-11-10-bluetooth-plain-device-info.md` | `056506d511b9` | [Plain device info dicts are deprecated in Bluetooth data updates](https://contributors.home-assistant.io/blog/2026/11/10/bluetooth-plain-device-info/) |
+| `docs/ha-release/2026.12/blog-2026-11-10-device-info-constants.md` | `d56a1f835dc2` | [Deprecated device info constants](https://contributors.home-assistant.io/blog/2026/11/10/device-info-constants/) |
+| `docs/ha-release/2026.12/blog-2026-11-13-update-failed-unreachable.md` | `054e38b0a3e8` | [Log unreachable devices at info level with UpdateFailedUnreachable](https://contributors.home-assistant.io/blog/2026/11/13/update-failed-unreachable/) |
+| `docs/ha-release/2026.12/blog-2026-11-17-multicast-plugin-deprecation.md` | `852fa695ee6a` | [The multicast plugin is being deprecated](https://contributors.home-assistant.io/blog/2026/11/17/multicast-plugin-deprecation/) |
+| `docs/ha-release/2026.12/blog-2026-11-19-device-info-mapping.md` | `708b92df74bd` | [Dict-style access to device info is deprecated](https://contributors.home-assistant.io/blog/2026/11/19/device-info-mapping/) |
+| `docs/ha-release/2026.12/blog-2026-11-24-dashboard-cards-zip-files.md` | `da80b2964222` | [Dashboard cards can ship as a ZIP file](https://contributors.home-assistant.io/blog/2026/11/24/dashboard-cards-zip-files/) |
+| `docs/ha-release/2026.12/blog-2026-11-24-vacuum-delete-segments-issue.md` | `d572055d39fe` | [Deleting the vacuum segments changed repair issue](https://contributors.home-assistant.io/blog/2026/11/24/vacuum-delete-segments-issue/) |
+| `docs/ha-release/2026.12/blog-2026-11-25-cover-tilt-position.md` | `79d2ddd9fcb6` | [Cover entities can describe their tilt position](https://contributors.home-assistant.io/blog/2026/11/25/cover-tilt-position/) |
+| `docs/ha-release/2026.12/blog-2026-11-25-frontend-component-updates-2026-12.md` | `c282726b4225` | [Frontend component updates in 2026.12](https://contributors.home-assistant.io/blog/2026/11/25/frontend-component-updates-2026.12/) |
+| `docs/ha-release/2026.12/blog-2026-11-25-leave-readme-sections-out-of-the-marketplace.md` | `19f7a9bdb8d5` | [Leave part of your README out of the Marketplace](https://contributors.home-assistant.io/blog/2026/11/25/leave-readme-sections-out-of-the-marketplace/) |
+| `docs/ha-release/2026.12/blog-2026-11-30-infrared-receiver-signal-callbacks.md` | `2a6cbb61da2f` | [Infrared receiver signal callbacks now return a bool](https://contributors.home-assistant.io/blog/2026/11/30/infrared-receiver-signal-callbacks/) |
+| `docs/ha-release/2026.12/blog-2026-12-01-new-integrations-go-to-the-marketplace.md` | `6454f14f570b` | [New integrations now go to the Home Assistant Marketplace](https://contributors.home-assistant.io/blog/2026/12/01/new-integrations-go-to-the-marketplace/) |
