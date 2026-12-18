@@ -682,6 +682,20 @@ def test_required_reads_resolve_governing_docs_from_root_for_ci_repo_brief(
     assert _REAL_REQUIRED_READS(bodies) == [ci_file, bg.ROOT / "docs/skill-schema.md"]
 
 
+def test_read_log_lives_in_shared_git_common_dir_state(monkeypatch, tmp_path) -> None:
+    """Worktrees share <git-common-dir>/agent-state when writable and fall back when RO."""
+    common = tmp_path / "common.git"
+    common.mkdir()
+    monkeypatch.setattr(
+        bg.subprocess,
+        "run",
+        lambda *a, **kw: type("R", (), {"stdout": f"{common}\n"})(),
+    )
+    assert bg._state_dir(tmp_path) == common / "agent-state"
+    monkeypatch.setattr(bg.os, "access", lambda *a, **kw: False)
+    assert bg._state_dir(tmp_path) == tmp_path / ".tmp" / "agent-state"
+
+
 def _workflow(script: str) -> dict:
     return {"tool_name": "Workflow", "tool_input": {"script": script}}
 

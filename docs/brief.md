@@ -25,12 +25,13 @@ read every file the brief edits (`Files`), every governing doc named by an invar
 answered `yes`, and every other file cited under `Sources read` **in full**. Do not load
 the whole repository corpus upfront.
 
-`scripts/read_log.py` records each `Read` and governance `get_file` with the file's hash
-and whether the whole file was read. The gate passes a brief only when every local file
-under `Sources read` was read whole, in the dispatching session, at its current content. A
-slice, a read from an earlier session, or a file changed since it was read counts as
-unread. `(in full)` under `Sources read` is the author's claim; the log is what the gate
-believes.
+`scripts/read_log.py` records each file read (`Read`, `read_file`, or governance
+`get_file`) with its content hash and whether the whole file was read, into the shared
+git-common-dir log (`agent-state/reads.jsonl`, falling back to `.tmp/agent-state/` when
+`.git` is read-only). The gate passes a brief only when every local file under `Sources
+read` was read whole, in the dispatching session, at its current content. A slice, a read
+from an earlier session, or a file changed since it was read counts as unread. `(in full)`
+under `Sources read` is the author's claim; the log is what the gate believes.
 
 ## The sections, in this order
 

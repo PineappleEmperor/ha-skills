@@ -11,8 +11,10 @@ brief is not repaired one round-trip at a time.
 
 import hashlib
 import json
+import os
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -48,7 +50,30 @@ FACT_COLUMNS = ["ID", "Fact", "Owner", "Pointers"]
 RULE_COLUMNS = ["Rule", "Applies", "How the plan meets it"]
 REVIEW = ROOT / "docs" / "review.md"
 INVARIANTS_HEADING = "## Invariants every kind checks"
-READ_LOG = ROOT / ".tmp" / "reads.jsonl"
+
+
+def _state_dir(root: pathlib.Path) -> pathlib.Path:
+    """Shared untracked state directory across worktrees, falling back when .git is RO."""
+    try:
+        raw = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--git-common-dir"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+    except OSError, subprocess.SubprocessError:
+        return root / ".tmp" / "agent-state"
+    common = pathlib.Path(raw)
+    if not common.is_absolute():
+        common = (root / common).resolve()
+    target = common / "agent-state"
+    probe = target if target.exists() else common
+    if not os.access(probe, os.W_OK):
+        return root / ".tmp" / "agent-state"
+    return target
+
+
+READ_LOG = _state_dir(ROOT) / "reads.jsonl"
 
 _BRIEF = re.compile(r"Brief:\s*(\S+?\.md)\b")
 # Home Assistant core, not docs/skill-schema.md's "core rule" (a file's bold line).
@@ -475,7 +500,7 @@ def decide(payload: dict) -> str | None:
             )
     else:
         return None
-    session = payload.get("session_id")
+    session = payload.get("session_id") or payload.get("conversationId")
     problems = {
         raw: found
         for raw in dict.fromkeys(paths)
