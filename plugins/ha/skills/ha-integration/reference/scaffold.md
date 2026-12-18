@@ -141,7 +141,7 @@ rest.
 | served by | the Brands Proxy API, from HA 2026.3.0 |
 | `home-assistant/brands` `custom_integrations/` | legacy; a PR adding one is auto-closed |
 | a local `brand/` file | takes precedence over the same file in the brands repository |
-| contributing the integration to core | delete `brand/` and open a brands-repository PR instead |
+| if the integration is later curated into core | delete `brand/` and open a brands-repository PR instead (from 2026-12-01 core no longer accepts new-integration PRs; new integrations publish to the Home Assistant Marketplace — https://contributors.home-assistant.io/blog/2026/12/01/new-integrations-go-to-the-marketplace/) |
 | before install | the Marketplace shows the `brand/` images of the latest release of every integration in the catalog, so ship `brand/icon.png` in every release; an entry for the domain in `home-assistant/brands` wins over them — https://contributors.home-assistant.io/marketplace/guides/integrations/index.md, and `BrandsMarketplaceView.get` in core's `homeassistant/components/brands/__init__.py`, at the `.0` tag of the release row in `reference/freshness.md` |
 
 **Which files to ship:**
@@ -278,7 +278,7 @@ exec prek run
 | Rule | Value |
 |---|---|
 | where the skill-invocation rule lives | the repository's own `CLAUDE.md`, never a user's global config |
-| install text and My link badges in `README.md` | between `<!-- ha-marketplace:exclude-start -->` and `<!-- ha-marketplace:exclude-end -->`, which the Marketplace leaves out of the repository's page, where its own install button stands in — https://contributors.home-assistant.io/marketplace/reference/repository-structure/index.md |
+| install text and My link badges in `README.md` | between `<!-- ha-marketplace:exclude-start -->` and `<!-- ha-marketplace:exclude-end -->`, which from 2026.12 the Marketplace leaves out of the repository's page, where its own install button stands in — https://contributors.home-assistant.io/marketplace/reference/repository-structure/index.md |
 
 **Symptom:** a missing or paraphrased licence fails HACS validation with `The repository
 license could not be identified (SPDX: NOASSERTION)`; HACS asks for one GitHub can identify
