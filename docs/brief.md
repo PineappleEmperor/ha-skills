@@ -15,8 +15,11 @@ first, and the case review checks it before anything is built.
 
 ## Where a brief lives
 
-`.tmp/briefs/<slug>.md` in this repository, whichever repository the work is in. The agent's
-prompt is the line `Brief: .tmp/briefs/<slug>.md` and nothing that contradicts it.
+Shared multi-agent plans and briefs live in `docs/plans/<slug>.md` in this repository,
+whichever repository the work is in (with `- [ ]` checkboxes so parallel worktrees and
+Baton see the same plan and track progress); ephemeral scratch briefs may still live in
+`.tmp/briefs/<slug>.md`. The agent's prompt is the line `Brief: <path>` and nothing that
+contradicts it.
 
 ## What is read before a brief is written
 
@@ -104,8 +107,9 @@ instead of citing it is judged in the case review.
 
 Before any builder is dispatched, a `reviewer` agent is given the brief and the files it
 lists under `Sources read`, and answers two questions: is a case missing, and does any
-`Rules applied` row claim something the plan does not do? It writes
-`.tmp/briefs/<slug>.review` holding the brief's sha256 on the first line and
+`Rules applied` row claim something the plan does not do? It writes `<slug>.review` beside
+the brief (`path.with_suffix(".review")`, e.g. `docs/plans/<slug>.review` or
+`.tmp/briefs/<slug>.review`) holding the brief's sha256 on the first line and
 `VERDICT: complete` or `VERDICT: missing` on the second, with the missing cases after it.
 
 The gate accepts a brief only when that file exists, names the brief's current sha256, and
