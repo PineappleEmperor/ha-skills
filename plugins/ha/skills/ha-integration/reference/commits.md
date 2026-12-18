@@ -83,7 +83,7 @@ No job writes it, and the draft PR arrives empty.
 
 | scenario | choice |
 |---|---|
-| typing prose into a PR body — `gh pr edit --body`, or a `git-gate:pr` call's `body_file` | fix the commit subjects, or put it in a file in the repo |
+| typing prose into a PR body — `gh pr edit --body`, or a `git-gate:pr_write` call's `body_file` | fix the commit subjects, or put it in a file in the repo |
 | reaching for `<details>` in a PR description | fix the commit subjects, or put it in a file in the repo |
 | a description longer than its diff is interesting | fix the commit subjects, or put it in a file in the repo |
 | explaining *why* anywhere the commit subjects should have said it | fix the commit subjects, or put it in a file in the repo |
@@ -112,7 +112,7 @@ original title>"`, which the title check fails whatever the original's type.
 
 **Fix:** retitle it in the form *Step 2: Write the subject in the Conventional Commits form*
 gives, typed by what the revert changes — `fix: restore the previous retry delay`, say, never
-`revert:` — with `gh pr edit N --title "<title>"`, or on the gate path the `git-gate:pr` call
+`revert:` — with `gh pr edit N --title "<title>"`, or on the gate path the `git-gate:pr_write` call
 *Step 6: Write to GitHub* in `reference/github-access.md` gives.
 
 ### `gh pr edit` fails on the Projects-classic deprecation — PR body Step 1
@@ -123,7 +123,7 @@ gives, typed by what the revert changes — `fix: restore the previous retry del
 gh api -X PATCH repos/{o}/{r}/pulls/{n} -f title=… -F body=@file
 ```
 
-On the gate path the edit is the `git-gate:pr` call *Step 6: Write to GitHub* in
+On the gate path the edit is the `git-gate:pr_write` call *Step 6: Write to GitHub* in
 `reference/github-access.md` gives.
 
 ### A pull request to a Home Assistant project — PR body Step 1
