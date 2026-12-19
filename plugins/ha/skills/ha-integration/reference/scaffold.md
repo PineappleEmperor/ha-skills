@@ -278,7 +278,7 @@ exec prek run
 
 | Rule | Value |
 |---|---|
-| where the skill-invocation rule lives | the repository's own `CLAUDE.md`, never a user's global config |
+| where the skill-invocation rule lives | the repository's own `CLAUDE.md` (and optional path-scoped `.claude/rules/ha-integration.md` from `templates/`), never a user's global config |
 | install text and My link badges in `README.md` | between `<!-- ha-marketplace:exclude-start -->` and `<!-- ha-marketplace:exclude-end -->`, which from 2026.12 the Marketplace leaves out of the repository's page, where its own install button stands in — https://contributors.home-assistant.io/marketplace/reference/repository-structure/index.md |
 
 **Symptom:** a missing or paraphrased licence fails HACS validation with `The repository

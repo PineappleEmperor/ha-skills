@@ -42,8 +42,10 @@ Resolve it in this order:
    `plugins/ha/skills/ha-integration/templates/` inside a checkout of the skill repo.
 4. **Last resort:** `find ~/.claude ~/.agents . -type d -path '*ha-integration/templates' 2>/dev/null`
 
-It holds every file Step 2 takes from `templates/`, and `hooks/`: optional per-turn reminders
-for your own `~/.claude`, installed per the header in each script.
+It holds every file Step 2 takes from `templates/`, plus optional Claude Code helpers:
+`hooks/ha-skill-reinvoke.sh` (a `SessionStart` hook for your own `~/.claude`, installed
+per its header) and `.claude/rules/ha-integration.md` (path-scoped rule for
+`custom_components/**`).
 
 ### Step 2: Take each file from its source
 

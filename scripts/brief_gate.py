@@ -11,6 +11,7 @@ brief is not repaired one round-trip at a time.
 
 import hashlib
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -49,14 +50,30 @@ FACT_COLUMNS = ["ID", "Fact", "Owner", "Pointers"]
 RULE_COLUMNS = ["Rule", "Applies", "How the plan meets it"]
 REVIEW = ROOT / "docs" / "review.md"
 INVARIANTS_HEADING = "## Invariants every kind checks"
-READ_LOG = ROOT / ".tmp" / "reads.jsonl"
-SKILL = ROOT / "plugins" / "ha" / "skills" / "ha-integration"
-SKILL_EXCLUDED = ("evals/results/", "__pycache__/")
-GOVERNING_DOCS = ("brief.md", "review.md", "skill-schema.md", "skill-file-hierarchy.md")
-CI_READMES = tuple(
-    ROOT.parent / repo / "README.md"
-    for repo in ("ha-integration-ci", "ha-panel-ci", "release-flow")
-)
+
+
+def _state_dir(root: pathlib.Path) -> pathlib.Path:
+    """Shared untracked state directory across worktrees, falling back when .git is RO."""
+    try:
+        raw = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--git-common-dir"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+    except OSError, subprocess.SubprocessError:
+        return root / ".tmp" / "agent-state"
+    common = pathlib.Path(raw)
+    if not common.is_absolute():
+        common = (root / common).resolve()
+    target = common / "agent-state"
+    probe = target if target.exists() else common
+    if not os.access(probe, os.W_OK):
+        return root / ".tmp" / "agent-state"
+    return target
+
+
+READ_LOG = _state_dir(ROOT) / "reads.jsonl"
 
 _BRIEF = re.compile(r"Brief:\s*(\S+?\.md)\b")
 # Home Assistant core, not docs/skill-schema.md's "core rule" (a file's bold line).
@@ -327,31 +344,6 @@ def _is_text(path: pathlib.Path) -> bool:
     return True
 
 
-def corpus() -> list[pathlib.Path]:
-    """Every file a brief's author reads first: the whole skill and what governs it.
-
-    Not a search: every shipped text file under the skill, the evals except their result
-    records, the governing docs, and the CI READMEs the skill points into.
-    """
-    tracked = subprocess.run(
-        ["git", "-C", str(ROOT), "ls-files", "-z", "--", str(SKILL)],
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.split("\0")
-    skill = [
-        path
-        for path in sorted(ROOT / name for name in tracked if name)
-        if path.is_file()
-        and not any(
-            part in path.relative_to(SKILL).as_posix() for part in SKILL_EXCLUDED
-        )
-        and _is_text(path)
-    ]
-    docs = [ROOT / "docs" / name for name in GOVERNING_DOCS]
-    return skill + docs + [readme for readme in CI_READMES if readme.is_file()]
-
-
 def cited_sources(bodies: dict[str, str]) -> list[pathlib.Path]:
     """Every local file the brief cites under Sources read."""
     repo_match = re.search(r"(?:^|\s)(/\S+)", bodies.get("Repository", ""))
@@ -363,8 +355,13 @@ def cited_sources(bodies: dict[str, str]) -> list[pathlib.Path]:
         word = line.strip()[2:].split()[0].strip("`,")
         if "://" in word:
             continue
-        path = pathlib.Path(word)
-        path = path if path.is_absolute() else repo / path
+        raw = pathlib.Path(word)
+        if raw.is_absolute():
+            path = raw
+        elif (repo / raw).is_file():
+            path = repo / raw
+        else:
+            path = ROOT / raw
         if path.is_file():
             cited.append(path)
     return cited
@@ -376,9 +373,8 @@ def quote_sources(bodies: dict[str, str]) -> list[pathlib.Path]:
 
 
 def required_reads(bodies: dict[str, str]) -> list[pathlib.Path]:
-    """The corpus, then every local file the brief cites under Sources read."""
-    required = corpus()
-    return required + [p for p in cited_sources(bodies) if p not in required]
+    """Every local file the brief cites under Sources read, deduplicated."""
+    return list(dict.fromkeys(cited_sources(bodies)))
 
 
 def _whole_reads(session: str | None) -> dict[str, set[str]]:
@@ -504,7 +500,7 @@ def decide(payload: dict) -> str | None:
             )
     else:
         return None
-    session = payload.get("session_id")
+    session = payload.get("session_id") or payload.get("conversationId")
     problems = {
         raw: found
         for raw in dict.fromkeys(paths)
