@@ -15,21 +15,26 @@ first, and the case review checks it before anything is built.
 
 ## Where a brief lives
 
-`.tmp/briefs/<slug>.md` in this repository, whichever repository the work is in. The agent's
-prompt is the line `Brief: .tmp/briefs/<slug>.md` and nothing that contradicts it.
+Shared multi-agent plans and briefs live in `docs/plans/<slug>.md` in this repository,
+whichever repository the work is in (with `- [ ]` checkboxes so parallel worktrees and
+Baton see the same plan and track progress); ephemeral scratch briefs may still live in
+`.tmp/briefs/<slug>.md`. The agent's prompt is the line `Brief: <path>` and nothing that
+contradicts it.
 
 ## What is read before a brief is written
 
-Everything, not a search's hits. The corpus is every shipped text file of the skill, its
-evals apart from their result records, the four `docs/` files that govern briefs and
-reviews, and the three CI READMEs; `corpus()` in `scripts/brief_gate.py` is the list, and
-it is about 5,400 lines. Every local file under `Sources read` is added to it.
+Use built-in search (`Grep`, `Glob`, or the gate's `locate`) to find candidate files, then
+read every file the brief edits (`Files`), every governing doc named by an invariant
+answered `yes`, and every other file cited under `Sources read` **in full**. Do not load
+the whole repository corpus upfront.
 
-`scripts/read_log.py` records each `Read` and governance `get_file` with the file's hash and
-whether the whole file was read. The gate passes a brief only when every file in the corpus
-was read whole, in the dispatching session, at the content it has now. A slice, a read from
-an earlier session, or a file changed since it was read counts as unread. `(in full)` under
-`Sources read` is the author's claim; the log is what the gate believes.
+`scripts/read_log.py` records each file read (`Read`, `read_file`, or governance
+`get_file`) with its content hash and whether the whole file was read, into the shared
+git-common-dir log (`agent-state/reads.jsonl`, falling back to `.tmp/agent-state/` when
+`.git` is read-only). The gate passes a brief only when every local file under `Sources
+read` was read whole, in the dispatching session, at its current content. A slice, a read
+from an earlier session, or a file changed since it was read counts as unread. `(in full)`
+under `Sources read` is the author's claim; the log is what the gate believes.
 
 ## The sections, in this order
 
@@ -102,8 +107,9 @@ instead of citing it is judged in the case review.
 
 Before any builder is dispatched, a `reviewer` agent is given the brief and the files it
 lists under `Sources read`, and answers two questions: is a case missing, and does any
-`Rules applied` row claim something the plan does not do? It writes
-`.tmp/briefs/<slug>.review` holding the brief's sha256 on the first line and
+`Rules applied` row claim something the plan does not do? It writes `<slug>.review` beside
+the brief (`path.with_suffix(".review")`, e.g. `docs/plans/<slug>.review` or
+`.tmp/briefs/<slug>.review`) holding the brief's sha256 on the first line and
 `VERDICT: complete` or `VERDICT: missing` on the second, with the missing cases after it.
 
 The gate accepts a brief only when that file exists, names the brief's current sha256, and
@@ -115,7 +121,10 @@ These are not repeated in a brief; the brief's prompt line makes this file part 
 
 - Governed files are written only through the governance gate of the repository they are
   in: `get_docs`, then `get_file`, then `patch_file`.
-- Every file changed is read in full first. Shell search is blocked; locate with the gate.
+- Every file changed is read in full before editing; use built-in search (`Grep`, `Glob`,
+  or the gate's `locate`) to locate candidates (shell search tools are blocked when
+  `scripts/no_shell_search.py` is wired) and verify changes with tests, audits and diffs
+  rather than an empty search.
 - A case's test is written first and seen to fail before the change that passes it.
 - Subject-only Conventional Commits, one decision per commit, no AI attribution; the
   detail is `plugins/ha/skills/ha-integration/reference/commits.md`.

@@ -101,6 +101,96 @@ def test_the_hook_appends_one_line_and_prints_nothing(
     ] * 2
 
 
+def test_antigravity_read_file_payload_is_recorded(tmp_path) -> None:
+    """Antigravity toolCall payloads check StartLine, EndLine, ByteOffset and per-read caps."""
+    path = _file(tmp_path, 10)
+    whole = {
+        "conversationId": "c1",
+        "toolCall": {"name": "read_file", "args": {"Path": str(path)}},
+    }
+    partial = {
+        "conversationId": "c1",
+        "toolCall": {
+            "name": "read_file",
+            "args": {"Path": str(path), "StartLine": 1, "EndLine": 5},
+        },
+    }
+    continued = {
+        "conversationId": "c1",
+        "toolCall": {
+            "name": "read_file",
+            "args": {"Path": str(path), "ByteOffset": 10},
+        },
+    }
+    lines_dir = tmp_path / "lines"
+    lines_dir.mkdir()
+    too_many_lines = _file(lines_dir, rl.ANTIGRAVITY_LINE_LIMIT + 1)
+    too_many_bytes = tmp_path / "big.txt"
+    too_many_bytes.write_text("a" * (rl.ANTIGRAVITY_BYTE_LIMIT + 1))
+    assert rl.record(whole) == {
+        "session": "c1",
+        "path": str(path.resolve()),
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "full": True,
+    }
+    assert rl.record(partial)["full"] is False
+    assert rl.record(continued)["full"] is False
+    assert (
+        rl.record(
+            {
+                "conversationId": "c1",
+                "toolCall": {
+                    "name": "read_file",
+                    "args": {"Path": str(too_many_lines)},
+                },
+            }
+        )["full"]
+        is False
+    )
+    assert (
+        rl.record(
+            {
+                "conversationId": "c1",
+                "toolCall": {
+                    "name": "read_file",
+                    "args": {"Path": str(too_many_bytes)},
+                },
+            }
+        )["full"]
+        is False
+    )
+
+
+def test_gemini_cli_read_file_payload_is_recorded(tmp_path) -> None:
+    """Gemini CLI read_file payloads record whole reads using conversationId."""
+    path = _file(tmp_path, 10)
+    payload = {
+        "conversationId": "g1",
+        "tool_name": "read_file",
+        "tool_input": {"path": str(path)},
+    }
+    entry = rl.record(payload)
+    assert entry is not None
+    assert entry["session"] == "g1"
+    assert entry["full"] is True
+
+
+def test_state_dir_falls_back_when_git_common_dir_is_read_only(
+    monkeypatch, tmp_path
+) -> None:
+    """Read-only .git sandboxes fall back cleanly to <root>/.tmp/agent-state."""
+    common = tmp_path / "common.git"
+    common.mkdir()
+    monkeypatch.setattr(
+        rl.subprocess,
+        "run",
+        lambda *a, **kw: type("R", (), {"stdout": f"{common}\n"})(),
+    )
+    assert rl._state_dir(tmp_path) == common / "agent-state"
+    monkeypatch.setattr(rl.os, "access", lambda *a, **kw: False)
+    assert rl._state_dir(tmp_path) == tmp_path / ".tmp" / "agent-state"
+
+
 def test_unparseable_input_is_ignored(monkeypatch) -> None:
     """A payload the hook cannot read records nothing and blocks nothing."""
     monkeypatch.setattr("sys.stdin", io.StringIO("not json"))
