@@ -28,7 +28,7 @@ not; a refusal from the gate is the answer, never a cue to take the plain path.*
 
 | Scenario | Choice |
 |---|---|
-| the session has the `git-gate` MCP server's tools — `git-gate:push`, `git-gate:fetch`, `git-gate:pr` and the others the steps below name | the gate path: the gate holds the GitHub token outside the session, which has no credential of its own, every step below takes its gate form, and `gh` is never called, reads included |
+| the session has the `git-gate` MCP server's tools — `git-gate:push`, `git-gate:fetch`, `git-gate:pr_read` and the others the steps below name | the gate path: the gate holds the GitHub token outside the session, which has no credential of its own, every step below takes its gate form, and `gh` is never called, reads included |
 | it has `git-gate` tools, but not one a step names | *A gate tool a step names is missing — Step 1* |
 | it has no `git-gate` tool | the plain path: `git` and `gh` with the user's own credentials, whose reach is *An AI session runs with your `gh` credentials — checks Step 1* in `reference/github-setup.md` |
 
@@ -55,17 +55,17 @@ On the gate path, each `gh` read is the gate read beside it.
 
 | Scenario | Choice |
 |---|---|
-| `gh pr view N` | `git-gate:pr(repo, "view", number=N)` |
-| `gh pr list [--state S] [--head H] [--base B] [-L N]` | `git-gate:pr(repo, "list", state=S, head=H, base=B, limit=N)`; `state` is `open` unless given, or `closed`, `merged` or `all`; `limit` at most 100 |
-| `gh pr list --search "TEXT"` | `git-gate:pr(repo, "list", search="TEXT")`; without `state` a search covers every state, so `is:merged` or `is:closed` in the text decides |
-| `gh pr diff N` | `git-gate:pr(repo, "diff", number=N)`, which cuts a diff longer than the gate's output limit |
+| `gh pr view N` | `git-gate:pr_read(repo, "view", number=N)` |
+| `gh pr list [--state S] [--head H] [--base B] [-L N]` | `git-gate:pr_read(repo, "list", state=S, head=H, base=B, limit=N)`; `state` is `open` unless given, or `closed`, `merged` or `all`; `limit` at most 100 |
+| `gh pr list --search "TEXT"` | `git-gate:pr_read(repo, "list", search="TEXT")`; without `state` a search covers every state, so `is:merged` or `is:closed` in the text decides |
+| `gh pr diff N` | `git-gate:pr_read(repo, "diff", number=N)`, which cuts a diff longer than the gate's output limit |
 | a cut diff, a PR from this repository | `git diff origin/<base>...origin/<branch>` after Step 4 |
 | a cut diff, a PR from a fork | ask the user for the diff: Step 4 bundles this repository's branches only, so a fork's branch never arrives |
 | `gh pr checks N`, with or without `--watch` | `git-gate:checks(repo, N, wait=true\|false)`, `N` also `"#N"`, a branch or a commit; on a private repository the answer comes from the commit's Actions runs and says so, since no fine-grained token can hold a Checks permission — never ask the user to grant one |
 | `gh run list [--branch B] [--workflow W] [--status S] [-L N]` | `git-gate:runs(repo, branch=B, workflow=W, status=S, limit=N)`; `limit` at most 50 |
 | `gh run view ID`, with or without `--log-failed`, or `gh run watch ID` | `git-gate:run(repo, ID, wait=true\|false)`: the jobs, each failed job's failed steps, and the last 80 lines of each failed job's log |
-| `gh issue view N [--comments]` | `git-gate:issue(repo, "view", number=N)`, with the last 20 comments |
-| `gh issue list [--state S] [--label L] [--search "TEXT"] [-L N]` | `git-gate:issue(repo, "list", state=S, labels=[L], search="TEXT", limit=N)`; without `state` a search covers every state |
+| `gh issue view N [--comments]` | `git-gate:issue_read(repo, "view", number=N)`, with the last 20 comments |
+| `gh issue list [--state S] [--label L] [--search "TEXT"] [-L N]` | `git-gate:issue_read(repo, "list", state=S, labels=[L], search="TEXT", limit=N)`; without `state` a search covers every state |
 | `gh release list` | `git-gate:release(repo, "list", limit=N)`; `limit` at most 30 |
 | `gh release view [TAG]` | `git-gate:release(repo, "view", tag=TAG)`; no tag means the latest release |
 | `gh repo view`, `gh workflow list`, `gh workflow view W`, `gh label list` | `git-gate:api_get(repo, "")`, `"actions/workflows"`, `"actions/workflows/W"` or `"labels"` |
@@ -142,21 +142,21 @@ git push -u origin <branch>
 | plain path | `gh`, as each step gives it |
 | a write, gate path | the typed tool below, its arguments as the session's tool list gives them |
 | a body, gate path | a file under `<abs>/.tmp/`, passed as `body_file`, never `--body` |
-| a pull request | never created by a session, on either path: the session pushes the branch, Step 5, and stops, and the PR is the draft the `auto-draft-pr.yml` caller opens — `auto-draft-pr.yml` under *The five workflows* in release-flow's README, https://raw.githubusercontent.com/PineappleEmperor/release-flow/main/README.md; find it with `git-gate:pr(repo, "list", head=<branch>)`, on the plain path `gh pr list --head <branch>`; editing its title or body, and commenting, stay, as below |
+| a pull request | never created by a session, on either path: the session pushes the branch, Step 5, and stops, and the PR is the draft the `auto-draft-pr.yml` caller opens — `auto-draft-pr.yml` under *The five workflows* in release-flow's README, https://raw.githubusercontent.com/PineappleEmperor/release-flow/main/README.md; find it with `git-gate:pr_read(repo, "list", head=<branch>)`, on the plain path `gh pr list --head <branch>`; editing its title or body, and commenting, stay, as below |
 
 **`gh` write → gate tool:**
 
-- `gh pr edit N --title T --body-file F` → `git-gate:pr(repo, "edit", number=N, title=T, body_file=F)`
-- `gh pr comment N --body-file F` → `git-gate:pr(repo, "comment", number=N, body_file=F)`
-- `gh pr review N --comment --body-file F` → `git-gate:pr(repo, "review_comment", number=N, body_file=F)`
-- `gh pr review N --request-changes --body-file F` → `git-gate:pr(repo, "request_changes", number=N, body_file=F)`
-- `gh pr close|reopen|ready N` → `git-gate:pr(repo, "close"|"reopen"|"ready", number=N)`
+- `gh pr edit N --title T --body-file F` → `git-gate:pr_write(repo, "edit", number=N, title=T, body_file=F)`
+- `gh pr comment N --body-file F` → `git-gate:pr_write(repo, "comment", number=N, body_file=F)`
+- `gh pr review N --comment --body-file F` → `git-gate:pr_write(repo, "review_comment", number=N, body_file=F)`
+- `gh pr review N --request-changes --body-file F` → `git-gate:pr_write(repo, "request_changes", number=N, body_file=F)`
+- `gh pr close|reopen|ready N` → `git-gate:pr_write(repo, "close"|"reopen"|"ready", number=N)`
 - `--add-label`, `--add-assignee`, `--add-reviewer` and their `--remove-` forms → `git-gate:triage(repo, N, …)`
 - `gh label create|edit` → `git-gate:label(repo, …)`
-- `gh issue create --title T --body-file F` → `git-gate:issue(repo, "create", title=T, body_file=F)`
-- `gh issue edit N --title T --body-file F` → `git-gate:issue(repo, "edit", number=N, title=T, body_file=F)`
-- `gh issue comment N --body-file F` → `git-gate:issue(repo, "comment", number=N, body_file=F)`
-- `gh issue close|reopen N` → `git-gate:issue(repo, "close"|"reopen", number=N)`
+- `gh issue create --title T --body-file F` → `git-gate:issue_write(repo, "create", title=T, body_file=F)`
+- `gh issue edit N --title T --body-file F` → `git-gate:issue_write(repo, "edit", number=N, title=T, body_file=F)`
+- `gh issue comment N --body-file F` → `git-gate:issue_write(repo, "comment", number=N, body_file=F)`
+- `gh issue close|reopen N` → `git-gate:issue_write(repo, "close"|"reopen", number=N)`
 - `gh run rerun ID` → `git-gate:workflow_run(repo, "rerun", ID)`
 - `gh run rerun ID --failed` → `git-gate:workflow_run(repo, "rerun_failed", ID)`
 - `gh run cancel ID` → `git-gate:workflow_run(repo, "cancel", ID)`
@@ -165,8 +165,9 @@ git push -u origin <branch>
 |---|---|
 | re-running or cancelling a run on the default or a protected branch, gate path | the user's, in the web UI from the run's page: `git-gate:workflow_run` refuses it, since a re-run there can redeploy old code and a cancel can stop a deploy half way |
 | `gh pr merge`, an approval, `gh release create\|edit\|upload`, a tag | the user's on either path — Step 2 |
-| `gh repo create`, the description, topics, Issues, dependency graph or ruleset, `scripts/bootstrap_repo.sh`, gate path | `git-gate:repo_setup`, then the user's `gitgatesetup <id>` run — *Step 2: Apply the ruleset once, or run `scripts/bootstrap_repo.sh`* in `reference/github-setup.md` |
+| `gh repo create`, the description, topics, Issues, dependency graph, ruleset or Actions policy, `scripts/bootstrap_repo.sh`, gate path | `git-gate:repo_setup`, then the user's `gitgatesetup <id>` run — *Step 2: Apply the ruleset once, or run `scripts/bootstrap_repo.sh`* in `reference/github-setup.md` |
 | `gh secret set`, gate path | the user's, in the web UI: no gate tool sets a secret — for `RELEASE_TOKEN`, *Step 2: Store it as the `RELEASE_TOKEN` repository secret* in `reference/github-setup.md` |
+| the Actions policy alone on an existing repository, gate path | `git-gate:actions_policy`, then the user's `gitgatesetup <id>` run — *Step 2: Apply the policy* in `reference/github-setup.md` |
 | any other settings change through `gh api -X`, gate path | the user's, in their own terminal: none has a typed tool |
 
 ### Step 7: Hand a refused push to the user
