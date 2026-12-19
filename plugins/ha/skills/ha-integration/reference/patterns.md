@@ -125,10 +125,7 @@ in `reference/lint.md`, under the shipped `mypy.ini`, with zero errors, before a
 | `# type: ignore` to silence a typing error | fix the type | under `strict-typing` a suppression is a violation, not a shortcut, and the `mypy.ini` enables `ignore-without-code`, so a codeless one fails the run outright | https://contributors.home-assistant.io/core/quality-scale/strict-typing/, and `templates/mypy.ini` |
 | `# type: ignore[import-untyped]` on a stubless third-party import | nothing — import it plainly | the `mypy.ini` disables `import-untyped` and fails an unused ignore, so the leftover one is the error | `templates/mypy.ini` |
 | `hass.data[DOMAIN][entry.entry_id]`, which is untyped | `entry.runtime_data` on a typed `ConfigEntry` — *Typed `ConfigEntry` — Step 4* | the alias carries the runtime type, so no cast is needed | https://contributors.home-assistant.io/core/quality-scale/runtime-data/ |
-
-| what | lands in | do now | do then |
-|---|---|---|---|
-| `UNDEFINED` and `UndefinedType` from `homeassistant.helpers.typing`, deprecated for `Undefined`, which is both the default and the type | 2026.12 | `UNDEFINED`, typed `UndefinedType`, since `Undefined` does not exist at 2026.11.0 | `from homeassistant.helpers.typing import Undefined`, then `variable: str \| Undefined \| None = Undefined` |
+| `UNDEFINED` or `UndefinedType` from `homeassistant.helpers.typing` | `Undefined`, from 2026.12.0, which is both the sentinel value and its type (`variable: str \| Undefined \| None = Undefined`) | both aliases log as deprecated and are removed in **2027.12** | `_DEPRECATED_UNDEFINED` and `_DEPRECATED_UndefinedType` in `homeassistant/helpers/typing.py`, at the `.0` tag of the release row in `reference/freshness.md` |
 
 ## Cases
 
@@ -160,9 +157,10 @@ Through `from homeassistant.helpers import issue_registry as ir`.
 
 | Rule | Value |
 |---|---|
-| where each row was read | `async_create_issue`, `async_delete_issue`, `async_refresh_issues`, `async_keep_issue`, `IssuesRefresh`, `IssueRegistry.async_get_or_create`, `IssueRegistry.async_clear_config_entry` and `IssueRegistry.async_is_hidden` in `homeassistant/helpers/issue_registry.py`, at the `.0` tag of the release row in `reference/freshness.md`; the compatibility floor, the same file at the `2026.10.0` tag |
+| where each row was read | `async_create_issue`, `async_delete_issue`, `async_refresh_issues`, `async_keep_issue`, `IssuesRefresh`, `IssueRegistry.async_get_or_create`, `IssueRegistry.async_clear_config_entry`, `IssueRegistry.async_clear_config_subentry` and `IssueRegistry.async_is_hidden` in `homeassistant/helpers/issue_registry.py`, at the `.0` tag of the release row in `reference/freshness.md`; the compatibility floor, the same file at the `2026.10.0` tag |
 | the compatibility floor | 2026.11.0; below it no issue belongs to an entry and there is no refresh, so the integration deletes its own issues |
 | an issue about one config entry | `ir.async_create_issue(…, config_entry_id=entry.entry_id)`; Home Assistant deletes it when the entry is removed, and hides it from Repairs while the entry is disabled |
+| an issue about one config subentry | from 2026.12.0, `ir.async_create_issue(…, config_entry_id=entry.entry_id, config_subentry_id=subentry.subentry_id)`, which deletes the issue when the subentry is removed; passing `config_subentry_id` without `config_entry_id`, or for a subentry not belonging to that entry, raises `HomeAssistantError` |
 | its `issue_id` | still unique within the domain, so an issue several entries can raise carries the entry ID in it |
 | a `config_entry_id` no entry has | `HomeAssistantError` |
 | creating an issue that already exists | replaces its `config_entry_id`, also when the call leaves it out |
@@ -179,10 +177,6 @@ Through `from homeassistant.helpers import issue_registry as ir`.
 | deleting every issue of a kind, then creating the ones still valid | `ir.async_refresh_issues` round the creates | each valid issue disappears and comes back, and one the user ignored shows again | https://contributors.home-assistant.io/blog/2026/10/28/issue-registry-refresh/ |
 | deleting an entry's issues in `async_unload_entry` | `config_entry_id` on each issue | a reload unloads the entry too, so the issue flickers | https://contributors.home-assistant.io/blog/2026/10/28/issue-registry-refresh/ |
 | `ir.async_refresh_issues` round `async_forward_entry_setups` | the refresh round the code that checks the issues | the forward does not raise when a platform fails or is retried later, so the refresh deletes issues that were never checked | https://contributors.home-assistant.io/blog/2026/10/28/issue-registry-refresh/ |
-
-| what | lands in | do now | do then |
-|---|---|---|---|
-| `config_subentry_id` on `ir.async_create_issue`, which deletes the issue with its subentry; it needs `config_entry_id`, and the subentry must belong to that entry | 2026.12 | `config_entry_id` alone, with the subentry ID in the `issue_id` | add `config_subentry_id=subentry.subentry_id` |
 
 ### Deprecated platform APIs — Step 1
 
