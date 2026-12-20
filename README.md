@@ -52,8 +52,9 @@ Update later with `/plugin marketplace update ha-skills`.
 ## Development
 
 This repository's CI is [`.github/workflows/ci.yml`](.github/workflows/ci.yml): ruff, the
-tests under `tests/`, the two audits in `scripts/`, and a check that fails once PyPI serves a
-newer Home Assistant minor than the release row of the skill's `reference/freshness.md` names.
+tests under `tests/`, the two audits in `scripts/`, `ananas-shield sync --check`, and a check
+that fails once PyPI serves a newer Home Assistant minor than the release row of the skill's
+`reference/freshness.md` names.
 
 ## License
 
