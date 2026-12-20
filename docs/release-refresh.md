@@ -30,7 +30,7 @@ python3 scripts/fetch_ha_sources.py --release <the new minor>
 | `--since <older minor>` | widens the window, for a backfill across several releases |
 | what to commit | what it wrote |
 | why it is not a convenience | the governance gate refuses a patch to the skill's `reference/` that names a release until that release's fetched sources have been served |
-| exactly what it demands | `unread_sources` in `scripts/governance_gate.py`, which is the one statement of that rule |
+| exactly what it demands | `[[source_rules]]` in `.agents/governance.toml`, enforced by `ananas-shield governance-mcp` |
 | what the gate proves | that the sources which exist for the release were read — never that what you wrote is true |
 
 ## Step 2: Read both sources

@@ -1,0 +1,44 @@
+schema_version = 1
+harnesses = ["claude", "gemini", "antigravity"]
+
+[instructions]
+source = ".agents/AGENTS.base.md"
+
+[hooks]
+no_stash = true
+no_noverify = true
+verify_gate = true
+stop_verify = true
+governed_write = true
+governed_err = true
+session_start_compact = "[ha-skills] Post-compact reminder: edit governed paths via governance MCP only; read target files in full before editing; run ananas-shield verify and .claude/agents/reviewer.md (docs/review.md) before pushing."
+
+[verify]
+base_branch = "main"
+commands = [
+  'PATH="$PWD/.venv/bin:$PATH" ruff check --no-cache .',
+  'PATH="$PWD/.venv/bin:$PATH" ruff format --no-cache --check .',
+  'PATH="$PWD/.venv/bin:$PATH" pytest -q -p no:cacheprovider',
+  'PATH="$PWD/.venv/bin:$PATH" python3 scripts/skill_meta_audit.py',
+  'PATH="$PWD/.venv/bin:$PATH" python3 scripts/skill_schema_audit.py',
+  "ananas-shield sync --check",
+]
+prose_gate = true
+
+[governance]
+enabled = true
+config = ".agents/governance.toml"
+emit_mcp_config = true
+
+[[rules]]
+id = "marketplace"
+trigger = "glob"
+paths = [".claude-plugin/**", "plugins/**"]
+description = "Marketplace repository rules for .claude-plugin/ and plugins/"
+content = """
+# Marketplace repository rules
+
+- `ha-skills` is the skills marketplace, not an integration: never declare or bump a version in `plugin.json` or `marketplace.json` (Claude Code resolves it from the commit SHA).
+- `templates/` ships to scaffolded repos; `skill_meta_audit.py` is repo-local and must never be shipped.
+- Nothing under `plugins/` may name a workflow or file that exists only in this repository (invariant 7 of `docs/review.md`, with the single `evals/` exception stated there).
+"""

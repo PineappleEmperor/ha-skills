@@ -44,5 +44,16 @@ jobs:
       - name: Skill schema audit
         run: python3 scripts/skill_schema_audit.py
 
+      - name: Harness config sync
+        env:
+          SHIELD_TAG: v0.1.0
+          SHIELD_SHA256: a8a5d8a2c28ad0450b1d701818e852c0fc965384f4c302f87f0d38498bf658e2
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/ananas-shield" \
+            "https://github.com/PineappleEmperor/ananas-shield/releases/download/${SHIELD_TAG}/ananas-shield-x86_64-unknown-linux-musl"
+          printf '%s  %s\n' "$SHIELD_SHA256" "$RUNNER_TEMP/ananas-shield" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/ananas-shield"
+          "$RUNNER_TEMP/ananas-shield" sync --check
+
       - name: Home Assistant release freshness
         run: python3 scripts/check_ha_release.py

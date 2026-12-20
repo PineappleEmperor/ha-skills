@@ -1,0 +1,94 @@
+schema_version = 1
+
+[[tiers]]
+name = "generated"
+patterns = [
+  "AGENTS.md",
+  "CLAUDE.md",
+  ".claude/settings.json",
+  ".claude/rules/*.md",
+  ".mcp.json",
+  ".agents/hooks.json",
+  ".agents/mcp_config.json",
+  ".agents/rules/*.md",
+  ".gemini/settings.json",
+]
+docs = ["AGENTS.md"]
+read_only = true
+
+[[tiers]]
+name = "agent-instructions"
+patterns = [".agents/AGENTS.base.md"]
+docs = ["AGENTS.md"]
+
+[[tiers]]
+name = "shield-config"
+patterns = [".agents/shield.toml", ".agents/governance.toml"]
+docs = ["AGENTS.md"]
+
+[[tiers]]
+name = "reference"
+patterns = ["plugins/ha/skills/ha-integration/reference/**"]
+docs = ["plugins/ha/skills/ha-integration/reference/discipline.md"]
+
+[[tiers]]
+name = "skill-schema"
+patterns = ["docs/skill-schema.md"]
+docs = ["docs/skill-file-hierarchy.md", "docs/skill-schema.md"]
+
+[[tiers]]
+name = "skill-file-hierarchy"
+patterns = ["docs/skill-file-hierarchy.md"]
+docs = ["docs/skill-file-hierarchy.md", "docs/skill-schema.md"]
+
+[[tiers]]
+name = "ha-release"
+patterns = ["docs/ha-release/**"]
+docs = ["docs/release-refresh.md"]
+read_only = true
+
+[[tiers]]
+name = "release-refresh"
+patterns = ["docs/release-refresh.md"]
+docs = ["docs/release-refresh.md"]
+
+[[tiers]]
+name = "review"
+patterns = ["docs/review.md"]
+docs = ["docs/review.md"]
+
+[[tiers]]
+name = "workflows"
+patterns = [".github/workflows/**"]
+docs = ["plugins/ha/skills/ha-integration/reference/github-actions.md"]
+
+[[tiers]]
+name = "template-workflows"
+patterns = ["plugins/ha/skills/ha-integration/templates/.github/workflows/**"]
+docs = ["plugins/ha/skills/ha-integration/reference/github-actions.md"]
+
+[[tiers]]
+name = "templates"
+patterns = ["plugins/ha/skills/ha-integration/templates/**"]
+docs = ["plugins/ha/skills/ha-integration/reference/scaffold.md"]
+
+[[tiers]]
+name = "scripts"
+patterns = ["scripts/**"]
+docs = [
+  "plugins/ha/skills/ha-integration/reference/audit.md",
+  "plugins/ha/skills/ha-integration/reference/testing.md",
+]
+
+[[tiers]]
+name = "tests"
+patterns = ["tests/**"]
+docs = [
+  "plugins/ha/skills/ha-integration/reference/audit.md",
+  "plugins/ha/skills/ha-integration/reference/testing.md",
+]
+
+[[source_rules]]
+tiers = ["reference"]
+pattern = '\bv?(20\d{2}\.\d{1,2})\b'
+sources_dir = "docs/ha-release/{1}"

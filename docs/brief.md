@@ -122,9 +122,8 @@ These are not repeated in a brief; the brief's prompt line makes this file part 
 - Governed files are written only through the governance gate of the repository they are
   in: `get_docs`, then `get_file`, then `patch_file`.
 - Every file changed is read in full before editing; use built-in search (`Grep`, `Glob`,
-  or the gate's `locate`) to locate candidates (shell search tools are blocked when
-  `scripts/no_shell_search.py` is wired) and verify changes with tests, audits and diffs
-  rather than an empty search.
+  or the gate's `locate`) to locate candidates and verify changes with tests, audits and
+  diffs rather than an empty search.
 - A case's test is written first and seen to fail before the change that passes it.
 - Subject-only Conventional Commits, one decision per commit, no AI attribution; the
   detail is `plugins/ha/skills/ha-integration/reference/commits.md`.

@@ -7,8 +7,8 @@ spelled — core at the release tag says that, and the core rule of
 
 The governance gate reads this directory and demands these files before it will let
 a reference file make a claim about one of the releases below. What exactly it
-demands, and what it does not, is `unread_sources` in `scripts/governance_gate.py`,
-which is the only place that rule is stated; re-run the script to add a release.
+demands, and what it does not, is `[[source_rules]]` in `.agents/governance.toml`,
+enforced by `ananas-shield governance-mcp`; re-run the script to add a release.
 
 **The window is a net, not a claim.** Posts are gathered by publication date, between
 one release and the next, so a post published in the days before a release may well

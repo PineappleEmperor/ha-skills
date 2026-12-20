@@ -8,14 +8,19 @@ node_modules/
 # Shell/editor dotfiles that land in the workspace root. The project's own dotted
 # paths are re-included, so a new one has to be named here to be tracked.
 /.*
+!/.agents/
 !/.github/
 !/.githooks/
 !/.claude-plugin/
 !/.gitignore
-# Everything under .claude/ is per-machine state, settings included: they name this
-# machine's paths. The agent definitions below are the one exception.
+!/.mcp.json
+!/.gemini/
+/.gemini/*
+!/.gemini/settings.json
+# Per-machine state under .claude/ (such as settings.local.json) stays ignored;
+# portable configs synced by ananas-shield and repo-local agents travel with the repo.
 !/.claude/
 /.claude/*
-
-# Repo-local agent definitions are conventions of this repo, so they travel with it.
 !/.claude/agents/
+!/.claude/rules/
+!/.claude/settings.json
